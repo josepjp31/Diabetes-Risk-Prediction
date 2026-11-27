@@ -1,15 +1,3 @@
----
-title: Diabetes Risk Prediction API
-emoji: 🩺
-colorFrom: blue
-colorTo: gray
-sdk: docker
-app_port: 7860
-pinned: false
-license: mit
-short_description: LightGBM diabetes risk model with SHAP explanations
----
-
 # Diabetes Risk Prediction API
 
 FastAPI service for the LightGBM model of the
@@ -37,6 +25,7 @@ SHAP values are in **log-odds**: `sigmoid(base_value + Σ shap_value) == probabi
 |----------|---------|---------|
 | `ALLOWED_ORIGINS` | `http://localhost:5173,http://localhost:3000` | Comma-separated CORS origins (add your Vercel URL) |
 | `ALLOWED_ORIGIN_REGEX` | — | Optional regex, e.g. `https://.*\.vercel\.app` for preview deployments |
+| `PORT` | `7860` | Listening port (Render sets it automatically) |
 | `ARTIFACTS_DIR` | auto-detected | Folder with `model.joblib`, `metrics.json`, `presets.json` |
 | `LOG_LEVEL` | `INFO` | Python logging level |
 
@@ -55,3 +44,5 @@ Docker (build context = `demo/`):
 docker build -f demo/backend/Dockerfile -t diabetes-risk-api demo
 docker run --rm -p 7860:7860 -e ALLOWED_ORIGINS=http://localhost:5173 diabetes-risk-api
 ```
+
+Deployment to Render (free Docker web service): see [`../DEPLOY.md`](../DEPLOY.md).

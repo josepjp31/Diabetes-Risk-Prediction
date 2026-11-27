@@ -130,7 +130,7 @@ export default function ModelEvaluation({ meta }: { meta: Metadata }) {
               ["Model", "LightGBM gradient-boosted trees (binary objective, 500 trees, 15 leaves) on the raw integer-coded answers. No scaling or encoding needed."],
               ["Threshold", `Picked on 5-fold out-of-fold predictions to keep recall ≥ 81.4% while maximising precision (≈ ${meta.recommended_threshold.exact.toFixed(3)} in probability).`],
               ["Explanations", "Exact TreeSHAP values computed per request on the server; they add up, in log-odds, to the predicted probability."],
-              ["Serving", "FastAPI in a Docker container on Hugging Face Spaces; this React + TypeScript interface is a static site on Vercel."],
+              ["Serving", "FastAPI in a Docker container on Render; this React + TypeScript interface is a static site on Vercel."],
             ].map(([title, body], i) => (
               <li key={title} className="flex gap-3">
                 <span className="num mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-line text-[11px] font-semibold text-ink-3">

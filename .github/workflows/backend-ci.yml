@@ -1,0 +1,79 @@
+# Continuous integration for the demo inference API (demo/backend + demo/artifacts).
+#
+# Deployment is handled by Render, which builds demo/backend/Dockerfile straight from GitHub.
+# Set the Render service's "Auto-Deploy" option to "After CI Checks Pass" so a commit is only
+# deployed once this workflow succeeds (see demo/DEPLOY.md). No secrets are required.
+
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "demo/backend/**"
+      - "demo/artifacts/**"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    paths:
+      - "demo/backend/**"
+      - "demo/artifacts/**"
+      - ".github/workflows/backend-ci.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: demo/backend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: demo/backend/requirements*.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run pytest
+        run: pytest -q
+
+  docker:
+    name: Docker image builds and serves
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build image (context = demo/, as on Render)
+        run: docker build -f demo/backend/Dockerfile -t diabetes-risk-api demo
+
+      - name: Smoke test with a Render-style $PORT
+        run: |
+          set -euo pipefail
+          docker run -d --name api -p 10000:10000 -e PORT=10000 diabetes-risk-api
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:10000/health; then break; fi
+            sleep 2
+          done
+          echo
+          curl -fsS http://localhost:10000/health | grep -q '"model_loaded":true'
+          curl -fsS -X POST http://localhost:10000/predict -H "Content-Type: application/json" \
+            -d "$(python3 -c 'import json; print(json.dumps(json.load(open("demo/artifacts/presets.json"))["borderline"]["values"]))')" \
+            | python3 -c 'import json, sys; d = json.load(sys.stdin); assert 0 <= d["probability"] <= 1; print("probability", d["probability"])'
+          docker stats --no-stream --format "memory: {{.MemUsage}}" api
+
+      - name: Container logs
+        if: always()
+        run: docker logs api || true

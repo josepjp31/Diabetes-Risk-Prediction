@@ -1,7 +1,7 @@
 <!--
 Proposed header for the main README.md. Paste it right below the title and badges, then replace:
   - LIVE_DEMO_URL   -> your Vercel production URL
-  - API_URL         -> your Hugging Face Space URL (https://<hf-username>-<space-name>.hf.space)
+  - API_URL         -> your Render service URL (https://<service-name>.onrender.com)
   - docs/demo.gif   -> a short screen recording of the demo (about 10-15 s, under 5 MB; e.g. ScreenToGif or Kap)
 -->
 
@@ -37,7 +37,7 @@ flowchart LR
         spa["React + TypeScript SPA<br/>Vite · Tailwind · Recharts<br/><i>threshold metrics computed client-side</i>"]
     end
 
-    subgraph hf["Hugging Face Spaces · Docker"]
+    subgraph render["Render · Docker web service"]
         api["FastAPI + Pydantic v2<br/>/health · /metadata · /predict"]
         engine["Inference engine<br/>LightGBM + shap.TreeExplainer<br/><i>loaded once at startup</i>"]
         artifacts[("artifacts/<br/>model.joblib<br/>metrics.json<br/>presets.json")]
@@ -48,14 +48,15 @@ flowchart LR
     subgraph repo["GitHub repository"]
         src["src/ academic pipeline<br/>+ diabetes_train_test_split.xlsx"]
         export["demo/export_artifacts.py<br/><i>run once, verifies results</i>"]
-        gha["GitHub Actions<br/>pytest → sync to Space"]
+        gha["GitHub Actions<br/>pytest + Docker smoke test"]
         src --> export
     end
 
     user -->|HTTPS| spa
     spa -->|"JSON (CORS)"| api
     export -->|writes| artifacts
-    gha -->|"huggingface_hub upload"| hf
+    repo -->|"git push → CI"| gha
+    gha -->|"checks pass → auto deploy"| render
     repo -->|"git push → auto deploy"| vercel
 ```
 
@@ -71,7 +72,7 @@ cd demo/backend && ../.venv/bin/uvicorn app.main:app --port 7860
 cd demo/frontend && npm install && npm run dev     # http://localhost:5173
 ```
 
-Full instructions, including deployment to Hugging Face Spaces and Vercel: [`demo/DEPLOY.md`](demo/DEPLOY.md).
+Full instructions, including deployment to Render and Vercel: [`demo/DEPLOY.md`](demo/DEPLOY.md).
 </details>
 
 ### Repository structure (demo additions)
@@ -80,8 +81,8 @@ Full instructions, including deployment to Hugging Face Spaces and Vercel: [`dem
 demo/
 ├── export_artifacts.py   # trains/exports the final model, metrics, threshold curve and presets
 ├── artifacts/            # model.joblib · metrics.json · presets.json
-├── backend/              # FastAPI + SHAP inference API (Dockerfile for Hugging Face Spaces)
+├── backend/              # FastAPI + SHAP inference API (Dockerfile, deployed on Render)
 ├── frontend/             # Vite + React + TypeScript interface (Vercel)
 └── DEPLOY.md             # step-by-step local run and deployment guide
-.github/workflows/sync-hf-space.yml   # tests + automatic sync of the API to Hugging Face
+.github/workflows/backend-ci.yml      # API tests + Docker build/smoke test (gates the Render deploy)
 ```

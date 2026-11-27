@@ -24,7 +24,7 @@ ARTIFACT_FILES = ("model.joblib", "metrics.json", "presets.json")
 def resolve_artifacts_dir() -> Path:
     """Locate the artifacts directory.
 
-    Order: ``$ARTIFACTS_DIR`` -> ``<backend>/artifacts`` (Docker / Hugging Face layout)
+    Order: ``$ARTIFACTS_DIR`` -> ``<backend>/artifacts``
     -> ``<demo>/artifacts`` (repository layout).
     """
     here = Path(__file__).resolve()

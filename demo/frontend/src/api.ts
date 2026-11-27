@@ -10,7 +10,7 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 90_000): Promise<T> {
-  // A free Hugging Face Space can take ~30-60 s to wake up, hence the generous timeout.
+  // A free Render instance can take ~30-60 s to wake up from sleep, hence the generous timeout.
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(new DOMException("Timeout", "TimeoutError")), timeoutMs);
   const onAbort = () => controller.abort(init.signal?.reason);

@@ -4,7 +4,7 @@ The demo has two independent services:
 
 | Part | Folder | Stack | Hosting (free tier) |
 |------|--------|-------|---------------------|
-| Inference API | `demo/backend/` + `demo/artifacts/` | FastAPI · LightGBM · SHAP · Docker | Hugging Face Spaces (Docker SDK) |
+| Inference API | `demo/backend/` + `demo/artifacts/` | FastAPI · LightGBM · SHAP · Docker | Render (free web service) |
 | Web interface | `demo/frontend/` | Vite · React · TypeScript · Tailwind · Recharts | Vercel |
 
 Commands are run from the **repository root** unless stated otherwise. Windows (PowerShell) and
@@ -17,7 +17,7 @@ Linux/macOS variants are shown where they differ.
 * Python **3.11**
 * Node.js **20+** and npm
 * Docker (optional, only to test the container locally)
-* Accounts on [Hugging Face](https://huggingface.co) and [Vercel](https://vercel.com), and the repository on GitHub
+* Accounts on [Render](https://render.com) and [Vercel](https://vercel.com) (both can sign in with GitHub), and the repository on GitHub
 
 ---
 
@@ -103,67 +103,64 @@ npm run build                     # type-check + production build into dist/
 
 ---
 
-## 3. Deploy the API to Hugging Face Spaces
+## 3. Deploy the API to Render (free Docker web service)
 
-### Option A: automatic sync from GitHub (recommended)
+Render builds `demo/backend/Dockerfile` straight from GitHub and redeploys on every push. No tokens or
+deploy workflow are needed. The workflow `.github/workflows/backend-ci.yml` runs the tests and builds and
+smoke-tests the Docker image; Render can wait for it to pass before deploying.
 
-The workflow `.github/workflows/sync-hf-space.yml` runs the backend tests and then uploads
-`demo/backend/` and `demo/artifacts/` to your Space on every push to `main` that touches them. You can
-also run it by hand from the *Actions* tab (*Run workflow*).
+1. Sign in at <https://dashboard.render.com> with GitHub, then **New → Web Service** and select the
+   `Diabetes-Risk-Prediction` repository (grant Render access to it if asked).
+2. Fill in the form:
 
-1. **Create a write token** at <https://huggingface.co/settings/tokens>: either *Write*, or
-   *Fine-grained* with write access to your Space.
-2. In GitHub go to **Settings → Secrets and variables → Actions** and add:
+   | Setting | Value |
+   |---------|-------|
+   | Name | `diabetes-risk-api` (becomes part of the URL) |
+   | Language | **Docker** |
+   | Branch | `main` |
+   | Region | the closest one to your users (e.g. Frankfurt) |
+   | Root Directory | *(leave empty)* |
+   | Instance Type | **Free** |
 
-   | Kind | Name | Example value |
-   |------|------|---------------|
-   | Secret | `HF_TOKEN` | `hf_xxx…` |
-   | Variable | `HF_SPACE_ID` | `your-hf-username/diabetes-risk-api` |
-   | Variable (optional) | `ALLOWED_ORIGINS` | `https://diabetes-risk.vercel.app,http://localhost:5173` |
-   | Variable (optional) | `ALLOWED_ORIGIN_REGEX` | `https://diabetes-risk-.*\.vercel\.app` |
+3. Under **Advanced**:
 
-3. Push to `main`, or run the workflow by hand. If the Space doesn't exist yet, the workflow creates it
-   (Docker SDK, public).
-4. Wait for the Space to finish building (*Building → Running*, roughly 3–5 minutes the first time). The API
-   is then served at:
+   | Setting | Value |
+   |---------|-------|
+   | Dockerfile Path | `demo/backend/Dockerfile` |
+   | Docker Build Context Directory | `demo` |
+   | Health Check Path | `/health` |
+   | Environment variable | `ALLOWED_ORIGINS` = `http://localhost:5173` for now (the Vercel URL is added in step 5) |
+   | Auto-Deploy | **After CI Checks Pass** (or *On Commit*) |
+   | Build Filters → Included Paths | `demo/backend/**` and `demo/artifacts/**` |
+
+   Render injects `PORT` automatically; the container listens on it (7860 locally).
+
+4. Click **Deploy Web Service**. The first build takes about 3–5 minutes. When the log shows
+   `Inference engine ready`, the API is live at:
 
    ```
-   https://<hf-username>-<space-name>.hf.space        e.g. https://your-hf-username-diabetes-risk-api.hf.space/health
+   https://diabetes-risk-api.onrender.com/health
    ```
 
-   (lowercase, with `/`, `_` and `.` replaced by `-`; the Space page shows it under *⋮ → Embed this Space*).
+   (Render adds a random suffix if the name is taken; copy the exact URL from the top of the service page.)
 
-The Space repo ends up laid out like this:
+### Free-tier behaviour
 
-```
-Dockerfile          <- demo/backend/Dockerfile
-README.md           <- demo/backend/README.md (YAML front matter: sdk: docker, app_port: 7860)
-backend/requirements.txt
-backend/app/...
-artifacts/model.joblib, metrics.json, presets.json
-```
+* **Sleep:** the service spins down after 15 minutes without traffic. The next request wakes it up in about
+  30–60 s; the frontend shows a *“Waking up inference engine…”* banner and waits up to 90 s.
+* **Resources:** 512 MB RAM and a fraction of a CPU. The API uses about 230 MB with one worker, so it fits
+  comfortably; predictions are slower than on a laptop but still well under a second.
+* **Hours:** 750 free instance-hours per month, enough for one always-available service.
 
-### Option B: manual upload
+### Alternative: manual image build
+
+To check the image yourself before Render does (requires Docker):
 
 ```bash
-pip install "huggingface_hub>=0.30,<1.0"
-huggingface-cli login                      # paste the write token
-
-mkdir -p /tmp/space/backend /tmp/space/artifacts
-cp demo/backend/Dockerfile demo/backend/README.md /tmp/space/
-cp -r demo/backend/requirements.txt demo/backend/app /tmp/space/backend/
-cp demo/artifacts/model.joblib demo/artifacts/metrics.json demo/artifacts/presets.json /tmp/space/artifacts/
-
-huggingface-cli repo create diabetes-risk-api --type space --space_sdk docker
-huggingface-cli upload your-hf-username/diabetes-risk-api /tmp/space . --repo-type space
+docker build -f demo/backend/Dockerfile -t diabetes-risk-api demo
+docker run --rm -p 10000:10000 -e PORT=10000 diabetes-risk-api     # same $PORT mechanism as Render
+curl http://localhost:10000/health
 ```
-
-### Space settings
-
-* **Variables** (*Settings → Variables and secrets*): set `ALLOWED_ORIGINS` to your Vercel URL(s). The
-  workflow does this for you if the GitHub variable is defined. The Space restarts when a variable changes.
-* **Sleep:** free CPU Spaces sleep after a period of inactivity. The first request after that triggers a
-  cold start (about 30–60 s); the frontend shows a *“Waking up inference engine…”* banner while it waits.
 
 ---
 
@@ -178,11 +175,10 @@ huggingface-cli upload your-hf-username/diabetes-risk-api /tmp/space . --repo-ty
    | Framework Preset | Vite (auto-detected; `vercel.json` also sets it) |
    | Build Command | `npm run build` |
    | Output Directory | `dist` |
-   | Environment variable | `VITE_API_URL = https://<hf-username>-<space-name>.hf.space` (no trailing slash) |
+   | Environment variable | `VITE_API_URL = https://diabetes-risk-api.onrender.com` (your Render URL, no trailing slash) |
 
 3. Click **Deploy**. Every push to `main` redeploys automatically.
-4. Copy the production URL (e.g. `https://diabetes-risk.vercel.app`) and add it to `ALLOWED_ORIGINS` on the
-   Space, either through the GitHub variable plus a workflow run, or directly in the Space settings.
+4. Copy the production URL (e.g. `https://diabetes-risk.vercel.app`).
 
 `VITE_*` variables are baked in **at build time**. After changing `VITE_API_URL`, redeploy
 (*Deployments → ⋯ → Redeploy*).
@@ -207,10 +203,23 @@ vercel --prod
 
 ---
 
-## 5. Post-deployment checklist
+## 5. Connect both services (CORS)
+
+In Render, open the service → **Environment** → edit `ALLOWED_ORIGINS`:
+
+```
+https://diabetes-risk.vercel.app,http://localhost:5173
+```
+
+Save; Render redeploys with the new value. To also accept Vercel preview deployments, add
+`ALLOWED_ORIGIN_REGEX` = `https://diabetes-risk-.*\.vercel\.app` (adjust to your project name).
+
+---
+
+## 6. Post-deployment checklist
 
 ```bash
-API=https://<hf-username>-<space-name>.hf.space
+API=https://diabetes-risk-api.onrender.com
 curl -s $API/health
 curl -s $API/metadata | head -c 300
 curl -s -X POST $API/predict -H "Content-Type: application/json" -d '{"HighBP":1,"HighChol":1,"CholCheck":1,"BMI":36,"Smoker":1,"Stroke":0,"HeartDiseaseorAttack":1,"PhysActivity":0,"Fruits":0,"Veggies":1,"HvyAlcoholConsump":0,"AnyHealthcare":1,"NoDocbcCost":0,"GenHlth":4,"MentHlth":5,"PhysHlth":15,"DiffWalk":1,"Sex":0,"Age":10,"Education":4,"Income":3}'
@@ -224,8 +233,9 @@ curl -s -X POST $API/predict -H "Content-Type: application/json" -d '{"HighBP":1
 
 | Symptom | Cause / fix |
 |---------|-------------|
-| Space build fails on `lightgbm` import (`libgomp.so.1`) | The Dockerfile installs `libgomp1`; make sure the Space uses the synced `Dockerfile`. |
-| `FileNotFoundError: Artifacts ... not found` | `artifacts/` missing in the Space, or `ARTIFACTS_DIR` points to the wrong folder. |
-| Push of `model.joblib` rejected by the Hub | Use the workflow or `huggingface-cli upload` (Hub API) rather than a plain `git push`. |
+| Render build cannot find files (`COPY backend/...` fails) | Docker Build Context Directory must be `demo` and Dockerfile Path `demo/backend/Dockerfile`. |
+| `lightgbm` import error (`libgomp.so.1`) | The Dockerfile installs `libgomp1`; make sure Render uses `demo/backend/Dockerfile`. |
+| `FileNotFoundError: Artifacts ... not found` | `demo/artifacts/*` was not committed, or `ARTIFACTS_DIR` points to the wrong folder. |
 | Unpickling warnings or errors for the model | Version mismatch: keep the pinned ML libraries identical in both requirement files and re-export. |
-| Frontend stuck on the “Waking up” banner | Open the Space page to check its status; a paused or erroring Space never answers. |
+| Frontend stuck on the “Waking up” banner | Check the Render service page: a failed deploy or a suspended service never answers. |
+| Render deploy never starts with *After CI Checks Pass* | The *Backend CI* workflow failed or did not run for that commit; check the *Actions* tab. |
