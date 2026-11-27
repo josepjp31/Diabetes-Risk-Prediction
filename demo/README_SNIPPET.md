@@ -7,7 +7,7 @@ Proposed header for the main README.md. Paste it right below the title and badge
 
 ## Live demo
 
-**[▶ Try the interactive demo](LIVE_DEMO_URL)**: adjust a patient profile and see the predicted diabetes
+**[▶ Try the interactive demo](https://diabetes-risk-prediction-red.vercel.app)**: adjust a patient profile and see the predicted diabetes
 risk, the reasons behind it (SHAP) and how the decision threshold trades missed cases for false alarms.
 
 <p align="center">
@@ -17,7 +17,7 @@ risk, the reasons behind it (SHAP) and how the decision threshold trades missed 
 </p>
 
 * **Real-time inference.** The LightGBM model from this project, served by a FastAPI API in Docker
-  ([API docs](API_URL/docs)).
+  ([API docs](https://diabetes-risk-api-axbm.onrender.com)).
 * **Per-patient explanations.** Exact TreeSHAP contributions for every prediction, with a plain-language summary.
 * **Threshold explorer.** Move the decision threshold and watch recall, precision, the false-negative rate and the
   confusion matrix on the 50,736-patient test set update instantly.
