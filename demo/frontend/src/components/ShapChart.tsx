@@ -38,6 +38,34 @@ function useNarrow(query = "(max-width: 640px)"): boolean {
   return narrow;
 }
 
+/** Renders the API summary with the factors it mentions in bold. */
+function SummaryText({ prediction }: { prediction: Prediction }) {
+  const { text, risk_factors, protective_factors } = prediction.top_summary;
+  const byFeature = new Map(prediction.shap_contributions.map((c) => [c.feature, c]));
+  const phrases = [...risk_factors, ...protective_factors]
+    .map((f) => byFeature.get(f.feature))
+    .filter((c): c is NonNullable<typeof c> => Boolean(c))
+    .map((c) => `${c.label.toLowerCase()} (${c.display_value})`)
+    .filter((p) => text.includes(p));
+  if (!phrases.length) return <>{text}</>;
+
+  const escaped = phrases.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const parts = text.split(new RegExp(`(${escaped.join("|")})`));
+  return (
+    <>
+      {parts.map((part, i) =>
+        phrases.includes(part) ? (
+          <strong key={i} className="font-semibold">
+            {part}
+          </strong>
+        ) : (
+          <span key={i}>{part}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 interface Props {
   prediction: Prediction | null;
   predicting: boolean;
@@ -115,7 +143,7 @@ export default function ShapChart({ prediction, predicting }: Props) {
         <div className="min-w-0">
           <p className="eyebrow">Why this prediction? · SHAP contributions</p>
           <p className="mt-1 text-sm leading-relaxed text-ink" aria-live="polite">
-            {prediction ? prediction.top_summary.text : "Computing explanation…"}
+            {prediction ? <SummaryText prediction={prediction} /> : "Computing explanation…"}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-4 text-xs text-ink-2">
@@ -199,7 +227,7 @@ export default function ShapChart({ prediction, predicting }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-2.5 text-xs text-ink-3">
         <span className="num">
           {prediction
-            ? `Bars move the prediction from the model's average output (${fmtProb(prediction.base_probability)}) to ${fmtProb(prediction.probability)} on the log-odds scale. Computed with TreeSHAP in ${prediction.latency_ms.toFixed(0)} ms.`
+            ? `Bars move the prediction from the model's log-odds baseline (${fmtProb(prediction.base_probability)}) to ${fmtProb(prediction.probability)} on the log-odds scale. Computed with TreeSHAP in ${prediction.latency_ms.toFixed(0)} ms.`
             : "TreeSHAP contributions on the log-odds scale."}
         </span>
         <button type="button" onClick={() => setShowTable((s) => !s)} className="font-medium text-ink-2 hover:text-ink" disabled={!prediction}>

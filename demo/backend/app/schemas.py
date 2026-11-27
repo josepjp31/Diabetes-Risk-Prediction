@@ -163,8 +163,11 @@ class SummaryFactor(BaseModel):
 
 
 class TopSummary(BaseModel):
-    risk_factors: list[SummaryFactor]
-    protective_factor: SummaryFactor | None
+    direction: Literal["risk", "protective"] = Field(
+        description="Which side dominates: 'protective' when the contributions sum below the baseline")
+    risk_factors: list[SummaryFactor] = Field(description="Risk factors mentioned in the text")
+    protective_factors: list[SummaryFactor] = Field(description="Protective factors mentioned in the text")
+    protective_factor: SummaryFactor | None = Field(description="Main protective factor (first of protective_factors)")
     text: str
 
 

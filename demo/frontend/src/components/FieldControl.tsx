@@ -84,7 +84,7 @@ export default function FieldControl({ feature, meta, value, onChange }: Props) 
                 role="radio"
                 aria-checked={selected}
                 onClick={() => onChange(feature, opt.value)}
-                className={`flex-1 rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
+                className={`min-w-0 flex-1 whitespace-nowrap rounded-md px-1 py-1.5 text-[11px] font-medium transition-colors sm:px-2 sm:text-xs ${
                   selected ? "border border-line bg-white text-ink shadow-xs" : "border border-transparent text-ink-3 hover:text-ink"
                 }`}
               >

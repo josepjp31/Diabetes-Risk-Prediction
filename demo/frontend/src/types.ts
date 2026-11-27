@@ -111,7 +111,9 @@ export interface Prediction {
   output_space: "log_odds";
   shap_contributions: ShapContribution[];
   top_summary: {
+    direction: "risk" | "protective";
     risk_factors: SummaryFactor[];
+    protective_factors: SummaryFactor[];
     protective_factor: SummaryFactor | null;
     text: string;
   };

@@ -93,6 +93,20 @@ input[type="range"].range::-moz-range-thumb {
   border: 2px solid var(--color-brand-600);
 }
 
+/* Desktop: the results column stays pinned while the form scrolls. It never exceeds the viewport, so on
+   short laptop screens the lower part (SHAP chart) remains reachable by scrolling the column itself. */
+@media (min-width: 1024px) {
+  .results-pane {
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line) transparent;
+    /* room so card borders and focus rings are not clipped by the scroll container */
+    margin: -4px;
+    padding: 4px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

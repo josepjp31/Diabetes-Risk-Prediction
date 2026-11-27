@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from app.engine import positive_class_base_value, positive_class_shap
+from app.engine import InferenceEngine, positive_class_base_value, positive_class_shap
 from app.main import app
 from app.schemas import PatientFeatures
 
@@ -106,10 +106,73 @@ def test_predict_presets(client, metadata, key):
 
     summary = body["top_summary"]
     assert len(summary["risk_factors"]) <= 2
+    assert len(summary["protective_factors"]) <= 2
     assert all(f["shap_value"] > 0 for f in summary["risk_factors"])
+    assert all(f["shap_value"] < 0 for f in summary["protective_factors"])
     if summary["protective_factor"]:
-        assert summary["protective_factor"]["shap_value"] < 0
+        assert summary["protective_factor"] == summary["protective_factors"][0]
     assert summary["text"]
+
+    # The narrative follows the dominant side: below the baseline <=> negative SHAP sum.
+    expected_direction = "protective" if body["probability"] < body["base_probability"] else "risk"
+    assert summary["direction"] == expected_direction
+    for f in summary["risk_factors"] + summary["protective_factors"]:
+        assert f["label"].lower() in summary["text"]
+
+
+def test_summary_low_risk_highlights_protective_factors(client, metadata):
+    body = predict(client, metadata["presets"]["low_risk"]["values"])
+    summary = body["top_summary"]
+    negatives = [c for c in body["shap_contributions"] if c["shap_value"] < 0]
+    top_positive = max(body["shap_contributions"], key=lambda c: c["shap_value"])
+
+    assert body["probability"] < body["base_probability"]
+    assert summary["direction"] == "protective"
+    assert summary["text"].startswith("Low risk is driven mainly by")
+    assert [f["feature"] for f in summary["protective_factors"]] == [c["feature"] for c in negatives[:2]]
+    if top_positive["shap_value"] >= 0.05:
+        assert [f["feature"] for f in summary["risk_factors"]] == [top_positive["feature"]]
+        assert "slightly offset by" in summary["text"]
+    else:
+        assert summary["risk_factors"] == []
+        assert "offset" not in summary["text"]
+
+
+def test_summary_high_risk_highlights_risk_factors(client, metadata):
+    body = predict(client, metadata["presets"]["high_risk"]["values"])
+    summary = body["top_summary"]
+    positives = [c for c in body["shap_contributions"] if c["shap_value"] > 0]
+    negatives = [c for c in body["shap_contributions"] if c["shap_value"] < 0]
+
+    assert summary["direction"] == "risk"
+    assert summary["text"].startswith("Risk is driven mainly by")
+    assert [f["feature"] for f in summary["risk_factors"]] == [c["feature"] for c in positives[:2]]
+    assert [f["feature"] for f in summary["protective_factors"]] == [c["feature"] for c in negatives[:1]]
+
+
+def _row(feature: str, shap_value: float) -> dict:
+    return {"feature": feature, "label": feature.title(), "display_value": "x", "shap_value": shap_value}
+
+
+@pytest.mark.parametrize("small_positive, mentioned", [(0.049, False), (0.05, True), (0.3, True)])
+def test_summarise_protective_offset_threshold(small_positive, mentioned):
+    rows = sorted([_row("a", -2.0), _row("b", -1.0), _row("c", small_positive), _row("d", -0.01)],
+                  key=lambda r: abs(r["shap_value"]), reverse=True)
+    summary = InferenceEngine.summarise(rows)
+    assert summary["direction"] == "protective"
+    assert summary["text"].startswith("Low risk is driven mainly by a (x) and b (x)")
+    assert ("slightly offset by c (x)" in summary["text"]) is mentioned
+    assert len(summary["risk_factors"]) == int(mentioned)
+
+
+def test_summarise_edge_cases():
+    only_one_negative = InferenceEngine.summarise([_row("a", -1.0), _row("b", 0.01)])
+    assert only_one_negative["text"] == "Low risk is driven mainly by a (x)."
+    only_positives = InferenceEngine.summarise([_row("a", 1.0), _row("b", 0.5)])
+    assert only_positives["text"] == "Risk is driven mainly by a (x) and b (x)."
+    assert only_positives["protective_factor"] is None
+    nothing = InferenceEngine.summarise([_row("a", 0.0)])
+    assert nothing["direction"] == "risk" and nothing["text"].startswith("No individual factor")
 
 
 def test_presets_are_ordered(client, metadata):

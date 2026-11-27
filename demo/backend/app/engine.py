@@ -19,6 +19,7 @@ import shap
 logger = logging.getLogger("inference")
 
 ARTIFACT_FILES = ("model.joblib", "metrics.json", "presets.json")
+RELEVANT_SHAP = 0.05  # log-odds; smaller upward contributions are not worth mentioning in a low-risk summary
 
 
 def resolve_artifacts_dir() -> Path:
@@ -175,23 +176,49 @@ class InferenceEngine:
 
     @staticmethod
     def summarise(rows: list[dict]) -> dict:
-        risk = [r for r in rows if r["shap_value"] > 0][:2]
-        protective = next((r for r in rows if r["shap_value"] < 0), None)
+        """Plain-language summary of the main SHAP drivers.
+
+        ``rows`` must be sorted by ``abs(shap_value)`` descending. The narrative follows whichever side
+        dominates: if the contributions sum to a negative value (prediction below the model's log-odds
+        baseline), the two main protective factors lead and the top risk factor is only mentioned when
+        it carries real weight (>= RELEVANT_SHAP); otherwise the two main risk factors lead, followed
+        by the main protective factor.
+        """
+        positives = [r for r in rows if r["shap_value"] > 0]
+        negatives = [r for r in rows if r["shap_value"] < 0]
+        protective_dominates = sum(r["shap_value"] for r in rows) < 0
 
         def phrase(r: dict) -> str:
             return f"{r['label'].lower()} ({r['display_value']})"
 
-        parts = []
-        if risk:
-            parts.append("Risk is driven mainly by " + " and ".join(phrase(r) for r in risk))
-        if protective:
-            parts.append(("while " if parts else "The main protective factor is ") + phrase(protective)
-                         + (" lowers it" if parts else ""))
-        text = (", ".join(parts) + ".") if parts else "No individual factor moves the prediction noticeably."
-        text = text[0].upper() + text[1:]
+        def joined(items: list[dict]) -> str:
+            return " and ".join(phrase(r) for r in items)
+
+        if protective_dominates:
+            protective = negatives[:2]
+            risk = [r for r in positives[:1] if r["shap_value"] >= RELEVANT_SHAP]
+            text = f"Low risk is driven mainly by {joined(protective)}"
+            if risk:
+                text += f", slightly offset by {phrase(risk[0])}"
+            text += "."
+        else:
+            risk = positives[:2]
+            protective = negatives[:1]
+            if risk:
+                text = f"Risk is driven mainly by {joined(risk)}"
+                if protective:
+                    text += f", while {phrase(protective[0])} lowers it"
+                text += "."
+            else:
+                text = "No individual factor moves the prediction noticeably."
+
+        def factor(r: dict) -> dict:
+            return {"feature": r["feature"], "label": r["label"], "shap_value": r["shap_value"]}
+
         return {
-            "risk_factors": [{"feature": r["feature"], "label": r["label"], "shap_value": r["shap_value"]} for r in risk],
-            "protective_factor": None if protective is None else {
-                "feature": protective["feature"], "label": protective["label"], "shap_value": protective["shap_value"]},
+            "direction": "protective" if protective_dominates else "risk",
+            "risk_factors": [factor(r) for r in risk],
+            "protective_factors": [factor(r) for r in protective],
+            "protective_factor": factor(protective[0]) if protective else None,
             "text": text,
         }

@@ -79,7 +79,7 @@ export default function PatientPanel({ meta, values, activePreset, onPreset, onC
       )}
 
       {/* Tabs */}
-      <div role="tablist" aria-label="Feature categories" className="flex gap-1 border-b border-line px-5 pt-2">
+      <div role="tablist" aria-label="Feature categories" className="flex gap-0.5 overflow-x-auto border-b border-line px-3 pt-2 sm:gap-1 sm:px-5">
         {CATEGORIES.map((cat) => {
           const selected = tab === cat;
           return (
@@ -91,7 +91,7 @@ export default function PatientPanel({ meta, values, activePreset, onPreset, onC
               aria-selected={selected}
               aria-controls={`panel-${cat}`}
               onClick={() => setTab(cat)}
-              className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
+              className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-2.5 py-2 text-sm font-medium transition-colors sm:px-3 ${
                 selected ? "border-brand-600 text-ink" : "border-transparent text-ink-3 hover:text-ink"
               }`}
             >

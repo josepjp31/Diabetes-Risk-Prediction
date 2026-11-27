@@ -131,7 +131,10 @@ export default function App() {
             predicting={predicting}
           />
 
-          <section aria-label="Risk and explainability" className="flex min-w-0 flex-col gap-5">
+          <section
+            aria-label="Risk and explainability"
+            className="results-pane flex min-w-0 flex-col gap-5 lg:sticky lg:top-6 lg:self-start"
+          >
             <RiskCard
               prediction={prediction}
               threshold={threshold}
