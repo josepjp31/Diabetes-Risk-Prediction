@@ -1,0 +1,1852 @@
+{
+  "generated_at": "2026-11-27T16:20:49+00:00",
+  "model": {
+    "name": "LightGBM",
+    "objective": "binary",
+    "params": {
+      "num_leaves": 15,
+      "n_estimators": 500,
+      "min_child_samples": 20,
+      "learning_rate": 0.05,
+      "lambda_l2": 1,
+      "lambda_l1": 1,
+      "feature_fraction": 0.6,
+      "bagging_fraction": 0.8
+    },
+    "lightgbm_version": "4.6.0",
+    "sklearn_version": "1.6.1",
+    "python_version": "3.11.9"
+  },
+  "dataset": {
+    "name": "CDC Diabetes Health Indicators (BRFSS 2015)",
+    "source": "UCI Machine Learning Repository, id 891",
+    "n_train": 202944,
+    "n_test": 50736,
+    "test_positives": 7069,
+    "test_negatives": 43667,
+    "positive_rate": 0.1393,
+    "imbalance_ratio": 6.18
+  },
+  "recommended_threshold": {
+    "value": 0.12,
+    "exact": 0.127613,
+    "raw_score": -1.9222325009605628,
+    "description": "Project threshold chosen on 5-fold out-of-fold predictions to keep recall >= 0.814 while maximising precision (raw score mapped to probability)."
+  },
+  "test_metrics_at_recommended": {
+    "roc_auc": 0.8279,
+    "pr_auc": 0.4257,
+    "recall": 0.815,
+    "precision": 0.2985,
+    "specificity": 0.69,
+    "f1": 0.437,
+    "accuracy": 0.7074,
+    "false_negative_rate": 0.185
+  },
+  "models_comparison": [
+    {
+      "key": "logistic_regression",
+      "name": "Logistic Regression",
+      "description": "L2, liblinear, class_weight=balanced, C=0.001",
+      "is_best": false,
+      "threshold": 0.46,
+      "threshold_note": "Highest validation recall with accuracy >= 0.70",
+      "roc_auc": 0.8197,
+      "pr_auc": 0.3932,
+      "f1": 0.4322,
+      "recall": 0.8099,
+      "precision": 0.2948,
+      "accuracy": 0.7036,
+      "confusion": {
+        "tp": 5725,
+        "fp": 13696,
+        "tn": 29971,
+        "fn": 1344
+      },
+      "pr_auc_reproduced_exactly": true
+    },
+    {
+      "key": "random_forest",
+      "name": "Random Forest",
+      "description": "400 trees, max_depth=10, min_samples_leaf=10, balanced",
+      "is_best": false,
+      "threshold": 0.4764,
+      "threshold_note": "Max precision with OOF recall >= 0.80",
+      "roc_auc": 0.8228,
+      "pr_auc": 0.4149,
+      "f1": 0.4351,
+      "recall": 0.8001,
+      "precision": 0.2988,
+      "accuracy": 0.7105,
+      "confusion": {
+        "tp": 5656,
+        "fp": 13276,
+        "tn": 30391,
+        "fn": 1413
+      },
+      "pr_auc_reproduced_exactly": true
+    },
+    {
+      "key": "lightgbm",
+      "name": "LightGBM",
+      "description": "Binary objective, 500 trees, 15 leaves, lr=0.05",
+      "is_best": true,
+      "threshold": 0.1276,
+      "threshold_note": "Max precision with OOF recall >= 0.814",
+      "roc_auc": 0.8279,
+      "pr_auc": 0.4257,
+      "f1": 0.437,
+      "recall": 0.815,
+      "precision": 0.2985,
+      "accuracy": 0.7074,
+      "confusion": {
+        "tp": 5761,
+        "fp": 13537,
+        "tn": 30130,
+        "fn": 1308
+      },
+      "pr_auc_reproduced_exactly": true
+    },
+    {
+      "key": "mlp",
+      "name": "MLP Neural Network",
+      "description": "128-64 ReLU, alpha=1e-4, early stopping",
+      "is_best": false,
+      "threshold": 0.2235,
+      "threshold_note": "F1-optimal threshold on the test set",
+      "roc_auc": 0.826,
+      "pr_auc": 0.4175,
+      "f1": 0.4667,
+      "recall": 0.6227,
+      "precision": 0.3732,
+      "accuracy": 0.8017,
+      "confusion": {
+        "tp": 4402,
+        "fp": 7394,
+        "tn": 36273,
+        "fn": 2667
+      },
+      "pr_auc_reproduced_exactly": true
+    }
+  ],
+  "threshold_curve": [
+    {
+      "threshold": 0.05,
+      "recall": 0.943556,
+      "precision": 0.222237,
+      "specificity": 0.465432,
+      "f1": 0.359743,
+      "false_negative_rate": 0.056444,
+      "accuracy": 0.532048,
+      "tp": 6670,
+      "fp": 23343,
+      "tn": 20324,
+      "fn": 399
+    },
+    {
+      "threshold": 0.06,
+      "recall": 0.929834,
+      "precision": 0.233931,
+      "specificity": 0.507065,
+      "f1": 0.373816,
+      "false_negative_rate": 0.070166,
+      "accuracy": 0.565969,
+      "tp": 6573,
+      "fp": 21525,
+      "tn": 22142,
+      "fn": 496
+    },
+    {
+      "threshold": 0.07,
+      "recall": 0.914698,
+      "precision": 0.244961,
+      "specificity": 0.543591,
+      "f1": 0.386434,
+      "false_negative_rate": 0.085302,
+      "accuracy": 0.595297,
+      "tp": 6466,
+      "fp": 19930,
+      "tn": 23737,
+      "fn": 603
+    },
+    {
+      "threshold": 0.08,
+      "recall": 0.899844,
+      "precision": 0.254858,
+      "specificity": 0.574095,
+      "f1": 0.397215,
+      "false_negative_rate": 0.100156,
+      "accuracy": 0.619481,
+      "tp": 6361,
+      "fp": 18598,
+      "tn": 25069,
+      "fn": 708
+    },
+    {
+      "threshold": 0.09,
+      "recall": 0.882727,
+      "precision": 0.264049,
+      "specificity": 0.601713,
+      "f1": 0.406501,
+      "false_negative_rate": 0.117273,
+      "accuracy": 0.640866,
+      "tp": 6240,
+      "fp": 17392,
+      "tn": 26275,
+      "fn": 829
+    },
+    {
+      "threshold": 0.1,
+      "recall": 0.865045,
+      "precision": 0.273626,
+      "specificity": 0.628255,
+      "f1": 0.415746,
+      "false_negative_rate": 0.134955,
+      "accuracy": 0.661246,
+      "tp": 6115,
+      "fp": 16233,
+      "tn": 27434,
+      "fn": 954
+    },
+    {
+      "threshold": 0.11,
+      "recall": 0.84623,
+      "precision": 0.282583,
+      "specificity": 0.652209,
+      "f1": 0.423684,
+      "false_negative_rate": 0.15377,
+      "accuracy": 0.679242,
+      "tp": 5982,
+      "fp": 15187,
+      "tn": 28480,
+      "fn": 1087
+    },
+    {
+      "threshold": 0.12,
+      "recall": 0.829254,
+      "precision": 0.291497,
+      "specificity": 0.673712,
+      "f1": 0.431362,
+      "false_negative_rate": 0.170746,
+      "accuracy": 0.695384,
+      "tp": 5862,
+      "fp": 14248,
+      "tn": 29419,
+      "fn": 1207
+    },
+    {
+      "threshold": 0.13,
+      "recall": 0.810016,
+      "precision": 0.301052,
+      "specificity": 0.69556,
+      "f1": 0.438959,
+      "false_negative_rate": 0.189984,
+      "accuracy": 0.711507,
+      "tp": 5726,
+      "fp": 13294,
+      "tn": 30373,
+      "fn": 1343
+    },
+    {
+      "threshold": 0.14,
+      "recall": 0.789079,
+      "precision": 0.309373,
+      "specificity": 0.714842,
+      "f1": 0.44448,
+      "false_negative_rate": 0.210921,
+      "accuracy": 0.725185,
+      "tp": 5578,
+      "fp": 12452,
+      "tn": 31215,
+      "fn": 1491
+    },
+    {
+      "threshold": 0.15,
+      "recall": 0.769982,
+      "precision": 0.318099,
+      "specificity": 0.732796,
+      "f1": 0.450207,
+      "false_negative_rate": 0.230018,
+      "accuracy": 0.737977,
+      "tp": 5443,
+      "fp": 11668,
+      "tn": 31999,
+      "fn": 1626
+    },
+    {
+      "threshold": 0.16,
+      "recall": 0.752016,
+      "precision": 0.327078,
+      "specificity": 0.749536,
+      "f1": 0.455879,
+      "false_negative_rate": 0.247984,
+      "accuracy": 0.749882,
+      "tp": 5316,
+      "fp": 10937,
+      "tn": 32730,
+      "fn": 1753
+    },
+    {
+      "threshold": 0.17,
+      "recall": 0.730796,
+      "precision": 0.333678,
+      "specificity": 0.763758,
+      "f1": 0.458162,
+      "false_negative_rate": 0.269204,
+      "accuracy": 0.759165,
+      "tp": 5166,
+      "fp": 10316,
+      "tn": 33351,
+      "fn": 1903
+    },
+    {
+      "threshold": 0.18,
+      "recall": 0.712548,
+      "precision": 0.341561,
+      "specificity": 0.777635,
+      "f1": 0.461771,
+      "false_negative_rate": 0.287452,
+      "accuracy": 0.768567,
+      "tp": 5037,
+      "fp": 9710,
+      "tn": 33957,
+      "fn": 2032
+    },
+    {
+      "threshold": 0.19,
+      "recall": 0.693309,
+      "precision": 0.3489,
+      "specificity": 0.790551,
+      "f1": 0.464198,
+      "false_negative_rate": 0.306691,
+      "accuracy": 0.777003,
+      "tp": 4901,
+      "fp": 9146,
+      "tn": 34521,
+      "fn": 2168
+    },
+    {
+      "threshold": 0.2,
+      "recall": 0.672797,
+      "precision": 0.356121,
+      "specificity": 0.803078,
+      "f1": 0.465727,
+      "false_negative_rate": 0.327203,
+      "accuracy": 0.784926,
+      "tp": 4756,
+      "fp": 8599,
+      "tn": 35068,
+      "fn": 2313
+    },
+    {
+      "threshold": 0.21,
+      "recall": 0.652143,
+      "precision": 0.363622,
+      "specificity": 0.815238,
+      "f1": 0.466906,
+      "false_negative_rate": 0.347857,
+      "accuracy": 0.792514,
+      "tp": 4610,
+      "fp": 8068,
+      "tn": 35599,
+      "fn": 2459
+    },
+    {
+      "threshold": 0.22,
+      "recall": 0.633753,
+      "precision": 0.37126,
+      "specificity": 0.826253,
+      "f1": 0.468227,
+      "false_negative_rate": 0.366247,
+      "accuracy": 0.799432,
+      "tp": 4480,
+      "fp": 7587,
+      "tn": 36080,
+      "fn": 2589
+    },
+    {
+      "threshold": 0.23,
+      "recall": 0.615787,
+      "precision": 0.379214,
+      "specificity": 0.83681,
+      "f1": 0.469377,
+      "false_negative_rate": 0.384213,
+      "accuracy": 0.806015,
+      "tp": 4353,
+      "fp": 7126,
+      "tn": 36541,
+      "fn": 2716
+    },
+    {
+      "threshold": 0.24,
+      "recall": 0.596265,
+      "precision": 0.386307,
+      "specificity": 0.846658,
+      "f1": 0.468854,
+      "false_negative_rate": 0.403735,
+      "accuracy": 0.811771,
+      "tp": 4215,
+      "fp": 6696,
+      "tn": 36971,
+      "fn": 2854
+    },
+    {
+      "threshold": 0.25,
+      "recall": 0.579007,
+      "precision": 0.393747,
+      "specificity": 0.85568,
+      "f1": 0.468736,
+      "false_negative_rate": 0.420993,
+      "accuracy": 0.817132,
+      "tp": 4093,
+      "fp": 6302,
+      "tn": 37365,
+      "fn": 2976
+    },
+    {
+      "threshold": 0.26,
+      "recall": 0.55807,
+      "precision": 0.401322,
+      "specificity": 0.86523,
+      "f1": 0.466892,
+      "false_negative_rate": 0.44193,
+      "accuracy": 0.822434,
+      "tp": 3945,
+      "fp": 5885,
+      "tn": 37782,
+      "fn": 3124
+    },
+    {
+      "threshold": 0.27,
+      "recall": 0.536993,
+      "precision": 0.407471,
+      "specificity": 0.873589,
+      "f1": 0.463351,
+      "false_negative_rate": 0.463007,
+      "accuracy": 0.826691,
+      "tp": 3796,
+      "fp": 5520,
+      "tn": 38147,
+      "fn": 3273
+    },
+    {
+      "threshold": 0.28,
+      "recall": 0.517188,
+      "precision": 0.414184,
+      "specificity": 0.881581,
+      "f1": 0.45999,
+      "false_negative_rate": 0.482812,
+      "accuracy": 0.83081,
+      "tp": 3656,
+      "fp": 5171,
+      "tn": 38496,
+      "fn": 3413
+    },
+    {
+      "threshold": 0.29,
+      "recall": 0.498656,
+      "precision": 0.421752,
+      "specificity": 0.889321,
+      "f1": 0.456991,
+      "false_negative_rate": 0.501344,
+      "accuracy": 0.83489,
+      "tp": 3525,
+      "fp": 4833,
+      "tn": 38834,
+      "fn": 3544
+    },
+    {
+      "threshold": 0.3,
+      "recall": 0.482105,
+      "precision": 0.427926,
+      "specificity": 0.895665,
+      "f1": 0.453403,
+      "false_negative_rate": 0.517895,
+      "accuracy": 0.838044,
+      "tp": 3408,
+      "fp": 4556,
+      "tn": 39111,
+      "fn": 3661
+    },
+    {
+      "threshold": 0.31,
+      "recall": 0.46131,
+      "precision": 0.434048,
+      "specificity": 0.902627,
+      "f1": 0.447264,
+      "false_negative_rate": 0.53869,
+      "accuracy": 0.841138,
+      "tp": 3261,
+      "fp": 4252,
+      "tn": 39415,
+      "fn": 3808
+    },
+    {
+      "threshold": 0.32,
+      "recall": 0.443344,
+      "precision": 0.439798,
+      "specificity": 0.908581,
+      "f1": 0.441564,
+      "false_negative_rate": 0.556656,
+      "accuracy": 0.84376,
+      "tp": 3134,
+      "fp": 3992,
+      "tn": 39675,
+      "fn": 3935
+    },
+    {
+      "threshold": 0.33,
+      "recall": 0.423964,
+      "precision": 0.447848,
+      "specificity": 0.915382,
+      "f1": 0.435579,
+      "false_negative_rate": 0.576036,
+      "accuracy": 0.846913,
+      "tp": 2997,
+      "fp": 3695,
+      "tn": 39972,
+      "fn": 4072
+    },
+    {
+      "threshold": 0.34,
+      "recall": 0.404866,
+      "precision": 0.45371,
+      "specificity": 0.921085,
+      "f1": 0.427899,
+      "false_negative_rate": 0.595134,
+      "accuracy": 0.84916,
+      "tp": 2862,
+      "fp": 3446,
+      "tn": 40221,
+      "fn": 4207
+    },
+    {
+      "threshold": 0.35,
+      "recall": 0.387466,
+      "precision": 0.461033,
+      "specificity": 0.926672,
+      "f1": 0.421061,
+      "false_negative_rate": 0.612534,
+      "accuracy": 0.851545,
+      "tp": 2739,
+      "fp": 3202,
+      "tn": 40465,
+      "fn": 4330
+    },
+    {
+      "threshold": 0.36,
+      "recall": 0.369925,
+      "precision": 0.467465,
+      "specificity": 0.931779,
+      "f1": 0.413014,
+      "false_negative_rate": 0.630075,
+      "accuracy": 0.853497,
+      "tp": 2615,
+      "fp": 2979,
+      "tn": 40688,
+      "fn": 4454
+    },
+    {
+      "threshold": 0.37,
+      "recall": 0.352101,
+      "precision": 0.471312,
+      "specificity": 0.936062,
+      "f1": 0.403077,
+      "false_negative_rate": 0.647899,
+      "accuracy": 0.854699,
+      "tp": 2489,
+      "fp": 2792,
+      "tn": 40875,
+      "fn": 4580
+    },
+    {
+      "threshold": 0.38,
+      "recall": 0.336257,
+      "precision": 0.477501,
+      "specificity": 0.940436,
+      "f1": 0.394621,
+      "false_negative_rate": 0.663743,
+      "accuracy": 0.856256,
+      "tp": 2377,
+      "fp": 2601,
+      "tn": 41066,
+      "fn": 4692
+    },
+    {
+      "threshold": 0.39,
+      "recall": 0.319423,
+      "precision": 0.482788,
+      "specificity": 0.944603,
+      "f1": 0.384471,
+      "false_negative_rate": 0.680577,
+      "accuracy": 0.857498,
+      "tp": 2258,
+      "fp": 2419,
+      "tn": 41248,
+      "fn": 4811
+    },
+    {
+      "threshold": 0.4,
+      "recall": 0.304852,
+      "precision": 0.490553,
+      "specificity": 0.948748,
+      "f1": 0.376025,
+      "false_negative_rate": 0.695148,
+      "accuracy": 0.859035,
+      "tp": 2155,
+      "fp": 2238,
+      "tn": 41429,
+      "fn": 4914
+    },
+    {
+      "threshold": 0.41,
+      "recall": 0.288442,
+      "precision": 0.49951,
+      "specificity": 0.953214,
+      "f1": 0.365707,
+      "false_negative_rate": 0.711558,
+      "accuracy": 0.860592,
+      "tp": 2039,
+      "fp": 2043,
+      "tn": 41624,
+      "fn": 5030
+    },
+    {
+      "threshold": 0.42,
+      "recall": 0.272316,
+      "precision": 0.504852,
+      "specificity": 0.956764,
+      "f1": 0.353795,
+      "false_negative_rate": 0.727684,
+      "accuracy": 0.8614,
+      "tp": 1925,
+      "fp": 1888,
+      "tn": 41779,
+      "fn": 5144
+    },
+    {
+      "threshold": 0.43,
+      "recall": 0.257321,
+      "precision": 0.509952,
+      "specificity": 0.95997,
+      "f1": 0.342046,
+      "false_negative_rate": 0.742679,
+      "accuracy": 0.86207,
+      "tp": 1819,
+      "fp": 1748,
+      "tn": 41919,
+      "fn": 5250
+    },
+    {
+      "threshold": 0.44,
+      "recall": 0.241901,
+      "precision": 0.515837,
+      "specificity": 0.963245,
+      "f1": 0.329353,
+      "false_negative_rate": 0.758099,
+      "accuracy": 0.86274,
+      "tp": 1710,
+      "fp": 1605,
+      "tn": 42062,
+      "fn": 5359
+    },
+    {
+      "threshold": 0.45,
+      "recall": 0.226482,
+      "precision": 0.518795,
+      "specificity": 0.965993,
+      "f1": 0.315313,
+      "false_negative_rate": 0.773518,
+      "accuracy": 0.862957,
+      "tp": 1601,
+      "fp": 1485,
+      "tn": 42182,
+      "fn": 5468
+    },
+    {
+      "threshold": 0.46,
+      "recall": 0.215306,
+      "precision": 0.528472,
+      "specificity": 0.968901,
+      "f1": 0.30596,
+      "false_negative_rate": 0.784694,
+      "accuracy": 0.863903,
+      "tp": 1522,
+      "fp": 1358,
+      "tn": 42309,
+      "fn": 5547
+    },
+    {
+      "threshold": 0.47,
+      "recall": 0.202009,
+      "precision": 0.535634,
+      "specificity": 0.971649,
+      "f1": 0.293374,
+      "false_negative_rate": 0.797991,
+      "accuracy": 0.864416,
+      "tp": 1428,
+      "fp": 1238,
+      "tn": 42429,
+      "fn": 5641
+    },
+    {
+      "threshold": 0.48,
+      "recall": 0.18956,
+      "precision": 0.544494,
+      "specificity": 0.974328,
+      "f1": 0.281217,
+      "false_negative_rate": 0.81044,
+      "accuracy": 0.864987,
+      "tp": 1340,
+      "fp": 1121,
+      "tn": 42546,
+      "fn": 5729
+    },
+    {
+      "threshold": 0.49,
+      "recall": 0.176263,
+      "precision": 0.551816,
+      "specificity": 0.976825,
+      "f1": 0.267181,
+      "false_negative_rate": 0.823737,
+      "accuracy": 0.865283,
+      "tp": 1246,
+      "fp": 1012,
+      "tn": 42655,
+      "fn": 5823
+    },
+    {
+      "threshold": 0.5,
+      "recall": 0.16636,
+      "precision": 0.562949,
+      "specificity": 0.979092,
+      "f1": 0.256825,
+      "false_negative_rate": 0.83364,
+      "accuracy": 0.865855,
+      "tp": 1176,
+      "fp": 913,
+      "tn": 42754,
+      "fn": 5893
+    },
+    {
+      "threshold": 0.51,
+      "recall": 0.156458,
+      "precision": 0.572168,
+      "specificity": 0.981061,
+      "f1": 0.245723,
+      "false_negative_rate": 0.843542,
+      "accuracy": 0.86617,
+      "tp": 1106,
+      "fp": 827,
+      "tn": 42840,
+      "fn": 5963
+    },
+    {
+      "threshold": 0.52,
+      "recall": 0.144151,
+      "precision": 0.574085,
+      "specificity": 0.982687,
+      "f1": 0.230439,
+      "false_negative_rate": 0.855849,
+      "accuracy": 0.865855,
+      "tp": 1019,
+      "fp": 756,
+      "tn": 42911,
+      "fn": 6050
+    },
+    {
+      "threshold": 0.53,
+      "recall": 0.134814,
+      "precision": 0.581452,
+      "specificity": 0.98429,
+      "f1": 0.218879,
+      "false_negative_rate": 0.865186,
+      "accuracy": 0.865933,
+      "tp": 953,
+      "fp": 686,
+      "tn": 42981,
+      "fn": 6116
+    },
+    {
+      "threshold": 0.54,
+      "recall": 0.124063,
+      "precision": 0.592968,
+      "specificity": 0.986214,
+      "f1": 0.205194,
+      "false_negative_rate": 0.875937,
+      "accuracy": 0.866091,
+      "tp": 877,
+      "fp": 602,
+      "tn": 43065,
+      "fn": 6192
+    },
+    {
+      "threshold": 0.55,
+      "recall": 0.114443,
+      "precision": 0.603281,
+      "specificity": 0.987817,
+      "f1": 0.19239,
+      "false_negative_rate": 0.885557,
+      "accuracy": 0.866131,
+      "tp": 809,
+      "fp": 532,
+      "tn": 43135,
+      "fn": 6260
+    },
+    {
+      "threshold": 0.56,
+      "recall": 0.104399,
+      "precision": 0.605911,
+      "specificity": 0.989008,
+      "f1": 0.17811,
+      "false_negative_rate": 0.895601,
+      "accuracy": 0.865756,
+      "tp": 738,
+      "fp": 480,
+      "tn": 43187,
+      "fn": 6331
+    },
+    {
+      "threshold": 0.57,
+      "recall": 0.096902,
+      "precision": 0.613799,
+      "specificity": 0.99013,
+      "f1": 0.167379,
+      "false_negative_rate": 0.903098,
+      "accuracy": 0.865677,
+      "tp": 685,
+      "fp": 431,
+      "tn": 43236,
+      "fn": 6384
+    },
+    {
+      "threshold": 0.58,
+      "recall": 0.088697,
+      "precision": 0.621407,
+      "specificity": 0.991252,
+      "f1": 0.155236,
+      "false_negative_rate": 0.911303,
+      "accuracy": 0.8655,
+      "tp": 627,
+      "fp": 382,
+      "tn": 43285,
+      "fn": 6442
+    },
+    {
+      "threshold": 0.59,
+      "recall": 0.079926,
+      "precision": 0.632699,
+      "specificity": 0.992489,
+      "f1": 0.141924,
+      "false_negative_rate": 0.920074,
+      "accuracy": 0.865342,
+      "tp": 565,
+      "fp": 328,
+      "tn": 43339,
+      "fn": 6504
+    },
+    {
+      "threshold": 0.6,
+      "recall": 0.074268,
+      "precision": 0.643382,
+      "specificity": 0.993336,
+      "f1": 0.133164,
+      "false_negative_rate": 0.925732,
+      "accuracy": 0.865283,
+      "tp": 525,
+      "fp": 291,
+      "tn": 43376,
+      "fn": 6544
+    },
+    {
+      "threshold": 0.61,
+      "recall": 0.066629,
+      "precision": 0.646091,
+      "specificity": 0.994092,
+      "f1": 0.1208,
+      "false_negative_rate": 0.933371,
+      "accuracy": 0.864869,
+      "tp": 471,
+      "fp": 258,
+      "tn": 43409,
+      "fn": 6598
+    },
+    {
+      "threshold": 0.62,
+      "recall": 0.056444,
+      "precision": 0.639423,
+      "specificity": 0.994847,
+      "f1": 0.103731,
+      "false_negative_rate": 0.943556,
+      "accuracy": 0.8641,
+      "tp": 399,
+      "fp": 225,
+      "tn": 43442,
+      "fn": 6670
+    },
+    {
+      "threshold": 0.63,
+      "recall": 0.0522,
+      "precision": 0.650794,
+      "specificity": 0.995466,
+      "f1": 0.096647,
+      "false_negative_rate": 0.9478,
+      "accuracy": 0.864041,
+      "tp": 369,
+      "fp": 198,
+      "tn": 43469,
+      "fn": 6700
+    },
+    {
+      "threshold": 0.64,
+      "recall": 0.046258,
+      "precision": 0.661943,
+      "specificity": 0.996176,
+      "f1": 0.086474,
+      "false_negative_rate": 0.953742,
+      "accuracy": 0.863825,
+      "tp": 327,
+      "fp": 167,
+      "tn": 43500,
+      "fn": 6742
+    },
+    {
+      "threshold": 0.65,
+      "recall": 0.040458,
+      "precision": 0.679335,
+      "specificity": 0.996908,
+      "f1": 0.076368,
+      "false_negative_rate": 0.959542,
+      "accuracy": 0.863647,
+      "tp": 286,
+      "fp": 135,
+      "tn": 43532,
+      "fn": 6783
+    },
+    {
+      "threshold": 0.66,
+      "recall": 0.0348,
+      "precision": 0.668478,
+      "specificity": 0.997206,
+      "f1": 0.066156,
+      "false_negative_rate": 0.9652,
+      "accuracy": 0.863115,
+      "tp": 246,
+      "fp": 122,
+      "tn": 43545,
+      "fn": 6823
+    },
+    {
+      "threshold": 0.67,
+      "recall": 0.030132,
+      "precision": 0.674051,
+      "specificity": 0.997641,
+      "f1": 0.057684,
+      "false_negative_rate": 0.969868,
+      "accuracy": 0.862839,
+      "tp": 213,
+      "fp": 103,
+      "tn": 43564,
+      "fn": 6856
+    },
+    {
+      "threshold": 0.68,
+      "recall": 0.02518,
+      "precision": 0.689922,
+      "specificity": 0.998168,
+      "f1": 0.048587,
+      "false_negative_rate": 0.97482,
+      "accuracy": 0.862602,
+      "tp": 178,
+      "fp": 80,
+      "tn": 43587,
+      "fn": 6891
+    },
+    {
+      "threshold": 0.69,
+      "recall": 0.021078,
+      "precision": 0.696262,
+      "specificity": 0.998511,
+      "f1": 0.040917,
+      "false_negative_rate": 0.978922,
+      "accuracy": 0.862327,
+      "tp": 149,
+      "fp": 65,
+      "tn": 43602,
+      "fn": 6920
+    },
+    {
+      "threshold": 0.7,
+      "recall": 0.017117,
+      "precision": 0.703488,
+      "specificity": 0.998832,
+      "f1": 0.033421,
+      "false_negative_rate": 0.982883,
+      "accuracy": 0.862051,
+      "tp": 121,
+      "fp": 51,
+      "tn": 43616,
+      "fn": 6948
+    },
+    {
+      "threshold": 0.71,
+      "recall": 0.013297,
+      "precision": 0.696296,
+      "specificity": 0.999061,
+      "f1": 0.026097,
+      "false_negative_rate": 0.986703,
+      "accuracy": 0.861716,
+      "tp": 94,
+      "fp": 41,
+      "tn": 43626,
+      "fn": 6975
+    },
+    {
+      "threshold": 0.72,
+      "recall": 0.012166,
+      "precision": 0.728814,
+      "specificity": 0.999267,
+      "f1": 0.023932,
+      "false_negative_rate": 0.987834,
+      "accuracy": 0.861735,
+      "tp": 86,
+      "fp": 32,
+      "tn": 43635,
+      "fn": 6983
+    },
+    {
+      "threshold": 0.73,
+      "recall": 0.009902,
+      "precision": 0.752688,
+      "specificity": 0.999473,
+      "f1": 0.019548,
+      "false_negative_rate": 0.990098,
+      "accuracy": 0.861597,
+      "tp": 70,
+      "fp": 23,
+      "tn": 43644,
+      "fn": 6999
+    },
+    {
+      "threshold": 0.74,
+      "recall": 0.00778,
+      "precision": 0.774648,
+      "specificity": 0.999634,
+      "f1": 0.015406,
+      "false_negative_rate": 0.99222,
+      "accuracy": 0.86144,
+      "tp": 55,
+      "fp": 16,
+      "tn": 43651,
+      "fn": 7014
+    },
+    {
+      "threshold": 0.75,
+      "recall": 0.006224,
+      "precision": 0.785714,
+      "specificity": 0.999725,
+      "f1": 0.012351,
+      "false_negative_rate": 0.993776,
+      "accuracy": 0.861302,
+      "tp": 44,
+      "fp": 12,
+      "tn": 43655,
+      "fn": 7025
+    },
+    {
+      "threshold": 0.76,
+      "recall": 0.004385,
+      "precision": 0.756098,
+      "specificity": 0.999771,
+      "f1": 0.00872,
+      "false_negative_rate": 0.995615,
+      "accuracy": 0.861085,
+      "tp": 31,
+      "fp": 10,
+      "tn": 43657,
+      "fn": 7038
+    },
+    {
+      "threshold": 0.77,
+      "recall": 0.003678,
+      "precision": 0.787879,
+      "specificity": 0.99984,
+      "f1": 0.007322,
+      "false_negative_rate": 0.996322,
+      "accuracy": 0.861045,
+      "tp": 26,
+      "fp": 7,
+      "tn": 43660,
+      "fn": 7043
+    },
+    {
+      "threshold": 0.78,
+      "recall": 0.002829,
+      "precision": 0.769231,
+      "specificity": 0.999863,
+      "f1": 0.005638,
+      "false_negative_rate": 0.997171,
+      "accuracy": 0.860947,
+      "tp": 20,
+      "fp": 6,
+      "tn": 43661,
+      "fn": 7049
+    },
+    {
+      "threshold": 0.79,
+      "recall": 0.002122,
+      "precision": 0.789474,
+      "specificity": 0.999908,
+      "f1": 0.004233,
+      "false_negative_rate": 0.997878,
+      "accuracy": 0.860888,
+      "tp": 15,
+      "fp": 4,
+      "tn": 43663,
+      "fn": 7054
+    },
+    {
+      "threshold": 0.8,
+      "recall": 0.001698,
+      "precision": 0.75,
+      "specificity": 0.999908,
+      "f1": 0.003387,
+      "false_negative_rate": 0.998302,
+      "accuracy": 0.860829,
+      "tp": 12,
+      "fp": 4,
+      "tn": 43663,
+      "fn": 7057
+    },
+    {
+      "threshold": 0.81,
+      "recall": 0.00099,
+      "precision": 0.636364,
+      "specificity": 0.999908,
+      "f1": 0.001977,
+      "false_negative_rate": 0.99901,
+      "accuracy": 0.86073,
+      "tp": 7,
+      "fp": 4,
+      "tn": 43663,
+      "fn": 7062
+    },
+    {
+      "threshold": 0.82,
+      "recall": 0.000849,
+      "precision": 0.857143,
+      "specificity": 0.999977,
+      "f1": 0.001696,
+      "false_negative_rate": 0.999151,
+      "accuracy": 0.860769,
+      "tp": 6,
+      "fp": 1,
+      "tn": 43666,
+      "fn": 7063
+    },
+    {
+      "threshold": 0.83,
+      "recall": 0.000283,
+      "precision": 0.666667,
+      "specificity": 0.999977,
+      "f1": 0.000566,
+      "false_negative_rate": 0.999717,
+      "accuracy": 0.860691,
+      "tp": 2,
+      "fp": 1,
+      "tn": 43666,
+      "fn": 7067
+    },
+    {
+      "threshold": 0.84,
+      "recall": 0.000141,
+      "precision": 0.5,
+      "specificity": 0.999977,
+      "f1": 0.000283,
+      "false_negative_rate": 0.999859,
+      "accuracy": 0.860671,
+      "tp": 1,
+      "fp": 1,
+      "tn": 43666,
+      "fn": 7068
+    },
+    {
+      "threshold": 0.85,
+      "recall": 0.000141,
+      "precision": 0.5,
+      "specificity": 0.999977,
+      "f1": 0.000283,
+      "false_negative_rate": 0.999859,
+      "accuracy": 0.860671,
+      "tp": 1,
+      "fp": 1,
+      "tn": 43666,
+      "fn": 7068
+    },
+    {
+      "threshold": 0.86,
+      "recall": 0.000141,
+      "precision": 0.5,
+      "specificity": 0.999977,
+      "f1": 0.000283,
+      "false_negative_rate": 0.999859,
+      "accuracy": 0.860671,
+      "tp": 1,
+      "fp": 1,
+      "tn": 43666,
+      "fn": 7068
+    },
+    {
+      "threshold": 0.87,
+      "recall": 0.000141,
+      "precision": 0.5,
+      "specificity": 0.999977,
+      "f1": 0.000283,
+      "false_negative_rate": 0.999859,
+      "accuracy": 0.860671,
+      "tp": 1,
+      "fp": 1,
+      "tn": 43666,
+      "fn": 7068
+    },
+    {
+      "threshold": 0.88,
+      "recall": 0.0,
+      "precision": 0.0,
+      "specificity": 1.0,
+      "f1": 0.0,
+      "false_negative_rate": 1.0,
+      "accuracy": 0.860671,
+      "tp": 0,
+      "fp": 0,
+      "tn": 43667,
+      "fn": 7069
+    },
+    {
+      "threshold": 0.89,
+      "recall": 0.0,
+      "precision": 0.0,
+      "specificity": 1.0,
+      "f1": 0.0,
+      "false_negative_rate": 1.0,
+      "accuracy": 0.860671,
+      "tp": 0,
+      "fp": 0,
+      "tn": 43667,
+      "fn": 7069
+    },
+    {
+      "threshold": 0.9,
+      "recall": 0.0,
+      "precision": 0.0,
+      "specificity": 1.0,
+      "f1": 0.0,
+      "false_negative_rate": 1.0,
+      "accuracy": 0.860671,
+      "tp": 0,
+      "fp": 0,
+      "tn": 43667,
+      "fn": 7069
+    },
+    {
+      "threshold": 0.91,
+      "recall": 0.0,
+      "precision": 0.0,
+      "specificity": 1.0,
+      "f1": 0.0,
+      "false_negative_rate": 1.0,
+      "accuracy": 0.860671,
+      "tp": 0,
+      "fp": 0,
+      "tn": 43667,
+      "fn": 7069
+    },
+    {
+      "threshold": 0.92,
+      "recall": 0.0,
+      "precision": 0.0,
+      "specificity": 1.0,
+      "f1": 0.0,
+      "false_negative_rate": 1.0,
+      "accuracy": 0.860671,
+      "tp": 0,
+      "fp": 0,
+      "tn": 43667,
+      "fn": 7069
+    },
+    {
+      "threshold": 0.93,
+      "recall": 0.0,
+      "precision": 0.0,
+      "specificity": 1.0,
+      "f1": 0.0,
+      "false_negative_rate": 1.0,
+      "accuracy": 0.860671,
+      "tp": 0,
+      "fp": 0,
+      "tn": 43667,
+      "fn": 7069
+    },
+    {
+      "threshold": 0.94,
+      "recall": 0.0,
+      "precision": 0.0,
+      "specificity": 1.0,
+      "f1": 0.0,
+      "false_negative_rate": 1.0,
+      "accuracy": 0.860671,
+      "tp": 0,
+      "fp": 0,
+      "tn": 43667,
+      "fn": 7069
+    },
+    {
+      "threshold": 0.95,
+      "recall": 0.0,
+      "precision": 0.0,
+      "specificity": 1.0,
+      "f1": 0.0,
+      "false_negative_rate": 1.0,
+      "accuracy": 0.860671,
+      "tp": 0,
+      "fp": 0,
+      "tn": 43667,
+      "fn": 7069
+    }
+  ],
+  "feature_names": [
+    "HighBP",
+    "HighChol",
+    "CholCheck",
+    "BMI",
+    "Smoker",
+    "Stroke",
+    "HeartDiseaseorAttack",
+    "PhysActivity",
+    "Fruits",
+    "Veggies",
+    "HvyAlcoholConsump",
+    "AnyHealthcare",
+    "NoDocbcCost",
+    "GenHlth",
+    "MentHlth",
+    "PhysHlth",
+    "DiffWalk",
+    "Sex",
+    "Age",
+    "Education",
+    "Income"
+  ],
+  "feature_metadata": {
+    "HighBP": {
+      "label": "High blood pressure",
+      "category": "Clinical",
+      "type": "binary",
+      "description": "Ever told by a health professional that blood pressure is high.",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "options": [
+        {
+          "value": 0,
+          "label": "No"
+        },
+        {
+          "value": 1,
+          "label": "Yes"
+        }
+      ],
+      "unit": null,
+      "default": 0
+    },
+    "HighChol": {
+      "label": "High cholesterol",
+      "category": "Clinical",
+      "type": "binary",
+      "description": "Ever told by a health professional that cholesterol is high.",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "options": [
+        {
+          "value": 0,
+          "label": "No"
+        },
+        {
+          "value": 1,
+          "label": "Yes"
+        }
+      ],
+      "unit": null,
+      "default": 0
+    },
+    "CholCheck": {
+      "label": "Cholesterol check (last 5 years)",
+      "category": "Clinical",
+      "type": "binary",
+      "description": "Had a blood cholesterol check within the past five years.",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "options": [
+        {
+          "value": 0,
+          "label": "No"
+        },
+        {
+          "value": 1,
+          "label": "Yes"
+        }
+      ],
+      "unit": null,
+      "default": 1
+    },
+    "BMI": {
+      "label": "Body mass index",
+      "category": "Clinical",
+      "type": "continuous",
+      "step": 1,
+      "unit": "kg/m²",
+      "description": "Body mass index computed from self-reported height and weight.",
+      "min": 12,
+      "max": 98,
+      "options": null,
+      "default": 27
+    },
+    "Smoker": {
+      "label": "Smoked 100+ cigarettes (lifetime)",
+      "category": "Lifestyle",
+      "type": "binary",
+      "description": "Has smoked at least 100 cigarettes (5 packs) in their entire life.",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "options": [
+        {
+          "value": 0,
+          "label": "No"
+        },
+        {
+          "value": 1,
+          "label": "Yes"
+        }
+      ],
+      "unit": null,
+      "default": 0
+    },
+    "Stroke": {
+      "label": "History of stroke",
+      "category": "Clinical",
+      "type": "binary",
+      "description": "Ever told they had a stroke.",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "options": [
+        {
+          "value": 0,
+          "label": "No"
+        },
+        {
+          "value": 1,
+          "label": "Yes"
+        }
+      ],
+      "unit": null,
+      "default": 0
+    },
+    "HeartDiseaseorAttack": {
+      "label": "Heart disease or heart attack",
+      "category": "Clinical",
+      "type": "binary",
+      "description": "Coronary heart disease or myocardial infarction reported.",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "options": [
+        {
+          "value": 0,
+          "label": "No"
+        },
+        {
+          "value": 1,
+          "label": "Yes"
+        }
+      ],
+      "unit": null,
+      "default": 0
+    },
+    "PhysActivity": {
+      "label": "Physical activity (last 30 days)",
+      "category": "Lifestyle",
+      "type": "binary",
+      "description": "Any physical activity or exercise outside of work in the past 30 days.",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "options": [
+        {
+          "value": 0,
+          "label": "No"
+        },
+        {
+          "value": 1,
+          "label": "Yes"
+        }
+      ],
+      "unit": null,
+      "default": 1
+    },
+    "Fruits": {
+      "label": "Eats fruit daily",
+      "category": "Lifestyle",
+      "type": "binary",
+      "description": "Consumes fruit one or more times per day.",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "options": [
+        {
+          "value": 0,
+          "label": "No"
+        },
+        {
+          "value": 1,
+          "label": "Yes"
+        }
+      ],
+      "unit": null,
+      "default": 1
+    },
+    "Veggies": {
+      "label": "Eats vegetables daily",
+      "category": "Lifestyle",
+      "type": "binary",
+      "description": "Consumes vegetables one or more times per day.",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "options": [
+        {
+          "value": 0,
+          "label": "No"
+        },
+        {
+          "value": 1,
+          "label": "Yes"
+        }
+      ],
+      "unit": null,
+      "default": 1
+    },
+    "HvyAlcoholConsump": {
+      "label": "Heavy alcohol consumption",
+      "category": "Lifestyle",
+      "type": "binary",
+      "description": "Men: more than 14 drinks per week. Women: more than 7 drinks per week.",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "options": [
+        {
+          "value": 0,
+          "label": "No"
+        },
+        {
+          "value": 1,
+          "label": "Yes"
+        }
+      ],
+      "unit": null,
+      "default": 0
+    },
+    "AnyHealthcare": {
+      "label": "Has health care coverage",
+      "category": "Demographics",
+      "type": "binary",
+      "description": "Has any kind of health care coverage (insurance, prepaid plans, Medicare...).",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "options": [
+        {
+          "value": 0,
+          "label": "No"
+        },
+        {
+          "value": 1,
+          "label": "Yes"
+        }
+      ],
+      "unit": null,
+      "default": 1
+    },
+    "NoDocbcCost": {
+      "label": "Skipped doctor due to cost",
+      "category": "Demographics",
+      "type": "binary",
+      "description": "Needed to see a doctor in the past 12 months but could not because of cost.",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "options": [
+        {
+          "value": 0,
+          "label": "No"
+        },
+        {
+          "value": 1,
+          "label": "Yes"
+        }
+      ],
+      "unit": null,
+      "default": 0
+    },
+    "GenHlth": {
+      "label": "Self-rated general health",
+      "category": "Clinical",
+      "type": "ordinal",
+      "options": [
+        {
+          "value": 1,
+          "label": "Excellent"
+        },
+        {
+          "value": 2,
+          "label": "Very good"
+        },
+        {
+          "value": 3,
+          "label": "Good"
+        },
+        {
+          "value": 4,
+          "label": "Fair"
+        },
+        {
+          "value": 5,
+          "label": "Poor"
+        }
+      ],
+      "description": "How the respondent rates their own health in general.",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "unit": null,
+      "default": 2
+    },
+    "MentHlth": {
+      "label": "Poor mental health days",
+      "category": "Clinical",
+      "type": "continuous",
+      "step": 1,
+      "unit": "days / 30",
+      "description": "Days in the past 30 when mental health (stress, depression, emotions) was not good.",
+      "min": 0,
+      "max": 30,
+      "options": null,
+      "default": 0
+    },
+    "PhysHlth": {
+      "label": "Poor physical health days",
+      "category": "Clinical",
+      "type": "continuous",
+      "step": 1,
+      "unit": "days / 30",
+      "description": "Days in the past 30 when physical health (illness, injury) was not good.",
+      "min": 0,
+      "max": 30,
+      "options": null,
+      "default": 0
+    },
+    "DiffWalk": {
+      "label": "Difficulty walking or climbing stairs",
+      "category": "Clinical",
+      "type": "binary",
+      "description": "Serious difficulty walking or climbing stairs.",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "options": [
+        {
+          "value": 0,
+          "label": "No"
+        },
+        {
+          "value": 1,
+          "label": "Yes"
+        }
+      ],
+      "unit": null,
+      "default": 0
+    },
+    "Sex": {
+      "label": "Sex",
+      "category": "Demographics",
+      "type": "binary",
+      "options": [
+        {
+          "value": 0,
+          "label": "Female"
+        },
+        {
+          "value": 1,
+          "label": "Male"
+        }
+      ],
+      "description": "Biological sex as reported in the survey.",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "unit": null,
+      "default": 0
+    },
+    "Age": {
+      "label": "Age group",
+      "category": "Demographics",
+      "type": "ordinal",
+      "options": [
+        {
+          "value": 1,
+          "label": "18–24"
+        },
+        {
+          "value": 2,
+          "label": "25–29"
+        },
+        {
+          "value": 3,
+          "label": "30–34"
+        },
+        {
+          "value": 4,
+          "label": "35–39"
+        },
+        {
+          "value": 5,
+          "label": "40–44"
+        },
+        {
+          "value": 6,
+          "label": "45–49"
+        },
+        {
+          "value": 7,
+          "label": "50–54"
+        },
+        {
+          "value": 8,
+          "label": "55–59"
+        },
+        {
+          "value": 9,
+          "label": "60–64"
+        },
+        {
+          "value": 10,
+          "label": "65–69"
+        },
+        {
+          "value": 11,
+          "label": "70–74"
+        },
+        {
+          "value": 12,
+          "label": "75–79"
+        },
+        {
+          "value": 13,
+          "label": "80+"
+        }
+      ],
+      "description": "Age bracket in five-year groups.",
+      "min": 1,
+      "max": 13,
+      "step": 1,
+      "unit": null,
+      "default": 8
+    },
+    "Education": {
+      "label": "Education level",
+      "category": "Demographics",
+      "type": "ordinal",
+      "options": [
+        {
+          "value": 1,
+          "label": "Never attended school / kindergarten"
+        },
+        {
+          "value": 2,
+          "label": "Elementary (grades 1–8)"
+        },
+        {
+          "value": 3,
+          "label": "Some high school (grades 9–11)"
+        },
+        {
+          "value": 4,
+          "label": "High school graduate / GED"
+        },
+        {
+          "value": 5,
+          "label": "Some college or technical school"
+        },
+        {
+          "value": 6,
+          "label": "College graduate (4+ years)"
+        }
+      ],
+      "description": "Highest grade or year of school completed.",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "unit": null,
+      "default": 5
+    },
+    "Income": {
+      "label": "Household income",
+      "category": "Demographics",
+      "type": "ordinal",
+      "options": [
+        {
+          "value": 1,
+          "label": "Less than $10k"
+        },
+        {
+          "value": 2,
+          "label": "$10k–$15k"
+        },
+        {
+          "value": 3,
+          "label": "$15k–$20k"
+        },
+        {
+          "value": 4,
+          "label": "$20k–$25k"
+        },
+        {
+          "value": 5,
+          "label": "$25k–$35k"
+        },
+        {
+          "value": 6,
+          "label": "$35k–$50k"
+        },
+        {
+          "value": 7,
+          "label": "$50k–$75k"
+        },
+        {
+          "value": 8,
+          "label": "$75k or more"
+        }
+      ],
+      "description": "Annual household income from all sources.",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "unit": null,
+      "default": 7
+    }
+  }
+}

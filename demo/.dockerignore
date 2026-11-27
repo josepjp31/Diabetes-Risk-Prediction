@@ -1,0 +1,8 @@
+# Docker build context is demo/ (docker build -f backend/Dockerfile .): only ship backend + artifacts.
+*
+!backend/requirements.txt
+!backend/app/**
+!artifacts/model.joblib
+!artifacts/metrics.json
+!artifacts/presets.json
+**/__pycache__

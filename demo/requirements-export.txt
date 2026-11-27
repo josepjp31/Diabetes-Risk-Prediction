@@ -1,0 +1,10 @@
+# Exact environment used to run demo/export_artifacts.py (Python 3.11).
+# Model-side versions (numpy, scikit-learn, lightgbm, joblib) must match demo/backend/requirements.txt
+# so that model.joblib unpickles identically in production.
+numpy==2.2.6
+pandas==2.2.3
+scikit-learn==1.6.1
+lightgbm==4.6.0
+joblib==1.5.1
+openpyxl==3.1.5
+matplotlib==3.10.3

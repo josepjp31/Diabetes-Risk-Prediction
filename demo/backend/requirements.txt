@@ -1,0 +1,14 @@
+# Runtime dependencies (Python 3.11). numpy / scikit-learn / lightgbm / joblib must match
+# demo/requirements-export.txt, which produced artifacts/model.joblib.
+fastapi==0.115.12
+uvicorn[standard]==0.34.3
+pydantic==2.11.7
+numpy==2.2.6
+pandas==2.2.3
+scikit-learn==1.6.1
+lightgbm==4.6.0
+joblib==1.5.1
+shap==0.48.0
+numba==0.61.2
+llvmlite==0.44.0
+scipy==1.17.1
